@@ -2,6 +2,8 @@
 
 Personal health intelligence platform. Self-hosted, single-user, AI-grounded.
 
+> **Agents JR Agent** (tickets Linear VIT) : lire `AGENTS.md`, qui prime sur ce fichier (branche + PR, jamais de push sur `main`, aucun accès prod).
+
 - **Live** : https://vitals.club (canonical ; vitals.blueproject.org redirige 301 → vitals.club)
 - **Repo** : https://github.com/jromanetto/vitals
 - **VPS** : `cursor@77.87.110.100` (alias SSH `dallas3`) — path `/home/script/vitals/`
