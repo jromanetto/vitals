@@ -132,6 +132,24 @@ npm run ingest                # process data/ folder
 - Health data (`data/`) is gitignored — never committed to repo
 - HTTPS via Let's Encrypt
 
+## Error tracking (PostHog)
+
+Production errors go to PostHog with `release` (deployed commit SHA) and
+`environment` on every event. Browser: `posthog-js` (`instrumentation-client.ts`,
+exceptions only — no autocapture, no session recording, URLs stripped of
+query/fragment). Server: `posthog-node` via `onRequestError` in
+`instrumentation.ts` plus API handlers that catch their errors
+(`lib/observability/server.ts`, flushed before the response).
+
+Variables (names only, values set on the host — on the VPS in
+`.env.production.local`, which `next build` reads; avoid `$` in values):
+`NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `OBSERVABILITY_TEST_SECRET`.
+Without key/host the SDKs stay disabled. `NEXT_PUBLIC_RELEASE` /
+`NEXT_PUBLIC_ENVIRONMENT` are derived at build by `next.config.mjs` — never set them.
+
+End-to-end check: `curl -H "x-observability-secret: <secret>" https://vitals.club/api/observability-test`
+→ 500 and a `$exception` "JR_OBSERVABILITY_TEST <sha>" in PostHog (404 without the right header).
+
 ## Web push notifications
 
 VAPID keys live in `data/auth.json` (`vapidPublicKey`, `vapidPrivateKey`,

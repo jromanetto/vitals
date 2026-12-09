@@ -14,6 +14,18 @@ export const config = {
 
 const IDLE_TTL = 60 * 15; // seconds
 
+// PostHog (suivi d'erreurs navigateur) : hôte d'ingestion configuré + domaines
+// PostHog Cloud. Vide si PostHog n'est pas configuré.
+// Une valeur mal formée ne doit jamais faire planter le middleware.
+const POSTHOG_CSP = (() => {
+  try {
+    const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
+    return host ? ` ${new URL(host).origin} https://*.posthog.com` : "";
+  } catch {
+    return "";
+  }
+})();
+
 // Public paths accessible without authentication
 const PUBLIC_PATHS = new Set<string>([
   "/",
@@ -41,7 +53,8 @@ const PUBLIC_PATHS = new Set<string>([
 // token, not the session cookie), so it must bypass the cookie middleware.
 // /api/oauth/* is the OAuth token/register/metadata surface (no session cookie
 // — the token endpoint is reached by Claude's servers, not the browser).
-const PUBLIC_PREFIXES = ["/api/auth", "/api/health-check", "/legal/", "/share/", "/api/share/", "/api/cron/", "/api/csp-report", "/api/mcp", "/api/oauth"];
+// /api/observability-test is self-secured (x-observability-secret header, 404 otherwise).
+const PUBLIC_PREFIXES = ["/api/auth", "/api/health-check", "/legal/", "/share/", "/api/share/", "/api/cron/", "/api/csp-report", "/api/mcp", "/api/oauth", "/api/observability-test"];
 
 function isPublic(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;
@@ -104,7 +117,7 @@ export function middleware(req: NextRequest) {
       "font-src 'self' data:",
       // Convex: HTTPS for the initial handshake + WSS for the reactive sync socket
       // (browser->Convex live queries). Wildcard covers dev + prod deployments.
-      "connect-src 'self' https://api.anthropic.com https://*.convex.cloud wss://*.convex.cloud",
+      `connect-src 'self' https://api.anthropic.com https://*.convex.cloud wss://*.convex.cloud${POSTHOG_CSP}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
