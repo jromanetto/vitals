@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { captureServerError } from "@/lib/observability/server";
 import { getSession, isDemoUser } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { lookupBiomarker } from "@/lib/parsers/biomarkers";
@@ -95,6 +96,7 @@ export async function POST(req: Request) {
     if (!m) return NextResponse.json({ error: "vision response did not contain JSON", rawResponse: text.slice(0, 500) }, { status: 502 });
     raw = JSON.parse(m[0]) as RawExtraction;
   } catch (e) {
+    await captureServerError(e, { path: "/api/biomarkers/extract-image", method: "POST", source: "api" });
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { captureServerError } from "@/lib/observability/server";
 import { currentUserId, isDemoUser } from "@/lib/auth";
 import { convexServer, bridgeSecret } from "@/lib/convex-server";
 import { api } from "@/convex/_generated/api";
@@ -89,6 +90,7 @@ export async function POST(req: Request) {
     });
     inserted = res.inserted;
   } catch (e) {
+    await captureServerError(e, { path: "/api/biomarkers/insert-extracted", method: "POST", source: "api" });
     return NextResponse.json({ error: (e as Error).message, inserted, skipped }, { status: 500 });
   }
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { captureServerError } from "@/lib/observability/server";
 import { getSession } from "@/lib/auth";
 import Anthropic from "@anthropic-ai/sdk";
 import { anthropicApiKey } from "@/lib/secrets";
@@ -139,6 +140,7 @@ Règles:
     parsed.domain = domain;
     return NextResponse.json(parsed);
   } catch (e) {
+    await captureServerError(e, { path: "/api/supplements/from-url", method: "POST", source: "api" });
     return NextResponse.json({ error: (e as Error).message, domain, image: ogImage }, { status: 500 });
   }
 }

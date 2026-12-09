@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { captureServerError } from "@/lib/observability/server";
 import { currentUserId } from "@/lib/auth";
 import { convexServer, bridgeSecret } from "@/lib/convex-server";
 import { api } from "@/convex/_generated/api";
@@ -224,6 +225,7 @@ Tâche: extrait un objet JSON correspondant au schema, en t'appuyant uniquement 
       messages: [{ role: "user", content: userMsg }],
     });
   } catch (e) {
+    await captureServerError(e, { path: "/api/profile/auto-extract", method: "POST", source: "api" });
     return NextResponse.json({ error: "Anthropic error: " + (e as Error).message }, { status: 500 });
   }
 
