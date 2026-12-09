@@ -1,6 +1,27 @@
+import { execSync } from "node:child_process";
+
+// Release + environment pour PostHog, dérivés au build (jamais posés à la main) :
+// Vercel → VERCEL_GIT_COMMIT_SHA / VERCEL_ENV ; VPS → git rev-parse HEAD / NODE_ENV.
+function buildRelease() {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
+  try {
+    return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return "unknown";
+  }
+}
+function buildEnvironment() {
+  if (process.env.VERCEL_ENV) return process.env.VERCEL_ENV === "production" ? "production" : "preview";
+  return process.env.NODE_ENV || "development";
+}
+
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: {
+    NEXT_PUBLIC_RELEASE: buildRelease(),
+    NEXT_PUBLIC_ENVIRONMENT: buildEnvironment(),
+  },
   serverExternalPackages: ["better-sqlite3", "pdf-parse"],
   // next/image n'est utilisé nulle part dans l'app (icônes = lucide, aucune
   // image raster rendue). Désactiver l'optimisation neutralise le chemin de

@@ -1,5 +1,6 @@
 .env
 .env.local
+.env*.local
 .next/
 node_modules/
 # Local DB + PDFs + extras — only the top-level data/ folder, not app/(app)/data/*.

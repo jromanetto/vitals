@@ -1,8 +1,13 @@
 "use client";
 import { useEffect } from "react";
+import posthog from "posthog-js";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => { console.error(error); }, [error]);
+  useEffect(() => {
+    console.error(error);
+    // Les erreurs de rendu rattrapées par ce boundary n'atteignent pas window.onerror.
+    if (posthog.__loaded) posthog.captureException(error);
+  }, [error]);
   return (
     <div className="min-h-screen flex items-center justify-center p-8">
       <div className="max-w-md w-full rounded-2xl border border-border bg-card p-8 text-center">
