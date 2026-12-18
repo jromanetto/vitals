@@ -56,6 +56,26 @@ for (const c of CATALOG.slice(0, 40)) {
 }
 writeFileSync(path.join(OUT, "AncestryDNA.txt"), anc.join("\n") + "\n");
 
+// AncestryDNA as downloaded: dna-data-YYYY-MM-DD.zip containing AncestryDNA.txt.
+const ancZip = path.join(OUT, "dna-data-2026-01-01.zip");
+execFileSync("rm", ["-f", ancZip]);
+execFileSync("zip", ["-j", "-q", "-X", ancZip, path.join(OUT, "AncestryDNA.txt")]);
+
+// MyHeritage CSV: comma-separated, every value quoted, CRLF line endings.
+const mh = [
+  "# MyHeritage DNA raw data.",
+  "# This file was generated for a synthetic test profile (no real data).",
+  "RSID,CHROMOSOME,POSITION,RESULT",
+];
+p = 70000;
+for (const c of CATALOG.slice(0, 40)) {
+  const gt = ((c.riskGenotypes && c.riskGenotypes[0]) || "AG").padEnd(2, "A");
+  mh.push(`"${c.rsid}","${c.chromosome || "1"}","${p}","${gt}"`);
+  p += 77;
+}
+mh.push('"rs900001","2","99999","--"'); // no-call, must be skipped
+writeFileSync(path.join(OUT, "MyHeritage_raw_dna_data.csv"), mh.join("\r\n") + "\r\n");
+
 // Minimal valid 1x1 PNG (red pixel) — tests the image branch.
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -63,4 +83,4 @@ const png = Buffer.from(
 );
 writeFileSync(path.join(OUT, "resultat-labo.png"), png);
 
-console.log(`DNA: catalog rsids=${CATALOG.length}; wrote genome txt+zip, AncestryDNA.txt, PNG`);
+console.log(`DNA: catalog rsids=${CATALOG.length}; wrote genome txt+zip, AncestryDNA txt+zip, MyHeritage csv, PNG`);

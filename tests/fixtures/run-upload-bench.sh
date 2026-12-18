@@ -5,8 +5,8 @@
 # Prereqs: `npm run dev` running on :3015 with a local account in data/auth.json
 #   node scripts/init_auth.mjs test@local.dev Test1234!
 #
-# DNA note: ingestDnaForUser ingests the FIRST genome file in genetique/, so the
-# bench clears data/u/1/genetique between DNA formats to test each in isolation.
+# DNA note: each upload analyses the file just sent (VIT-3), so DNA formats can
+# be uploaded back to back.
 set -euo pipefail
 BASE="${BASE:-http://localhost:3015}"
 DIR="$(cd "$(dirname "$0")/uploads" && pwd)"
@@ -21,7 +21,6 @@ for f in bilan-sanguin-clean.pdf analyse-labo-messy.pdf compte-rendu-consultatio
          whoop_physiological_cycles.csv whoop_sleeps.csv oura_trends.csv generic-metrics.csv \
          note-symptomes.md tableur-suivi.xlsx export-inconnu.dat; do up "$f"; done
 
-for f in genome_Test_v5_Full_20260101.txt genome_Test_v5.zip AncestryDNA.txt; do
-  rm -rf data/u/1/genetique; sleep 1; up "$f"
-done
+for f in genome_Test_v5_Full_20260101.txt genome_Test_v5.zip AncestryDNA.txt \
+         dna-data-2026-01-01.zip MyHeritage_raw_dna_data.csv; do up "$f"; done
 rm -f "$JAR"

@@ -17,7 +17,7 @@ import { type Biomarker, parseBiomarkersFromText } from "../parsers/biomarkers";
 import { extractBiomarkersLLM } from "../parsers/biomarkers-llm";
 import { extractBiomarkersVision, extractBiomarkersVisionFromImage } from "../parsers/biomarkers-vision";
 import { normalizeUnits } from "../parsers/normalize-units";
-import { iterate23andMe } from "../parsers/dna23";
+import { iterate23andMe, latestGenomeFile } from "../parsers/dna23";
 import { CATALOG, evaluate } from "../dna/catalog";
 import { tokenize } from "../rag/search";
 import { anthropicApiKey } from "../secrets";
@@ -225,13 +225,19 @@ export async function ingestImageFile(
  * Ingest a 23andMe raw genome for one user from `<baseDir>/genetique/`.
  * Scopes the wipe + inserts to user_id so it never destroys another account's DNA.
  */
-export async function ingestDnaForUser(userId: number, baseDir: string): Promise<{ variants: number; insights: number }> {
-  const dnaDir = path.join(baseDir, "genetique");
-  let files: string[] = [];
-  try { files = await fsp.readdir(dnaDir); } catch { return { variants: 0, insights: 0 }; }
-  const target = files.find((f) => f.endsWith(".zip") || f.endsWith(".txt"));
-  if (!target) return { variants: 0, insights: 0 };
-  const fp = path.join(dnaDir, target);
+/**
+ * Ingest a raw genome for one user. `filePath` = the file just uploaded; when
+ * omitted (CLI ingest), the most recently modified file in genetique/ is used.
+ * Nothing is wiped unless the file yields at least one variant, so an
+ * unreadable upload never erases the user's previous DNA.
+ */
+export async function ingestDnaForUser(userId: number, baseDir: string, filePath?: string): Promise<{ variants: number; insights: number }> {
+  const fp = filePath ?? (await latestGenomeFile(baseDir));
+  if (!fp) return { variants: 0, insights: 0 };
+
+  let parsable = false;
+  for await (const _v of iterate23andMe(fp)) { parsable = true; break; }
+  if (!parsable) return { variants: 0, insights: 0 };
 
   const sqlite = db().$client;
   // Scoped wipe — only THIS user's DNA, never everyone's. dna_variant stays on
