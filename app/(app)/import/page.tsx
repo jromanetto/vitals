@@ -24,7 +24,7 @@ type Result = {
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "whoop-cycles": Activity, "whoop-sleep": Activity, "whoop-workouts": Activity, "whoop-journal": Activity,
   "oura-trends": Activity, "generic-csv": FileSpreadsheet,
-  "dna-23andme": Dna, "pdf-document": FileText, "image": ImageIcon, "markdown-note": FileText,
+  "dna-23andme": Dna, "dna-unsupported": Dna, "pdf-document": FileText, "image": ImageIcon, "markdown-note": FileText,
   "spreadsheet": FileSpreadsheet, "unknown": FileText,
 };
 

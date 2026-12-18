@@ -6,7 +6,7 @@ route (`/api/upload/auto`) detects, used to test ingestion end-to-end.
 ## Regenerate fixtures
 ```bash
 bash tests/fixtures/gen-pdfs-csvs.sh      # PDFs (via cupsfilter), CSVs, notes
-node --import tsx tests/fixtures/gen-dna-image.mjs   # 23andMe txt+zip, AncestryDNA, PNG
+node --import tsx tests/fixtures/gen-dna-image.mjs   # 23andMe txt+zip, AncestryDNA txt+zip, MyHeritage csv, PNG
 ```
 
 ## Run the bench (against local dev)
@@ -35,3 +35,9 @@ bash tests/fixtures/run-upload-bench.sh
 | genome_Test_v5_Full_*.txt | dna-23andme | genetique + insights |
 | genome_Test_v5.zip | dna-23andme | genetique (unzip) + insights |
 | AncestryDNA.txt | dna-23andme | genetique (5-col diplotype) + insights |
+| dna-data-2026-01-01.zip | dna-23andme | genetique (zip inspecté → AncestryDNA.txt) + insights |
+| MyHeritage_raw_dna_data.csv | dna-23andme | genetique (CSV virgules, guillemets retirés) + insights |
+
+Un fichier qui ressemble à de l'ADN sans format reconnu est classé `dna-unsupported`
+(statut `error`, « Format ADN non pris en charge »). L'analyse porte toujours sur le
+fichier qui vient d'être envoyé.

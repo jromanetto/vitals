@@ -245,7 +245,7 @@ export default function WelcomePage() {
   function labelForDetected(kind: string | undefined): string {
     if (!kind) return "Document";
     if (kind === "pdf-document") return "PDF santé";
-    if (kind === "dna-23andme") return "ADN 23andMe";
+    if (kind === "dna-23andme") return "ADN (génome brut)";
     if (kind.startsWith("whoop-")) return "Whoop";
     if (kind === "oura-trends") return "Oura";
     if (kind === "markdown-note") return "Note markdown";
